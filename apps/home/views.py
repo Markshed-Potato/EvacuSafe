@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
+from django.db.models import Subquery, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -20,6 +20,31 @@ from .permissions import (
     is_admin,
     is_coordinator_or_admin,
 )
+
+
+@login_required
+def inventory_join_view(request):
+    inventories = ResourceInventory.objects.select_related('center').all()
+    print("=== GENERATED JOIN SQL ===")
+    print(inventories.query)
+
+    return render(request, 'home/inventory_join.html', {
+        'inventories': inventories
+    })
+
+
+@login_required
+def stocked_centers_view(request):
+    inventory_center_ids = ResourceInventory.objects.order_by().values('center_id')
+    centers = EvacuationCenter.objects.filter(
+        pk__in=Subquery(inventory_center_ids)
+    )
+    print("=== GENERATED SUBQUERY SQL ===")
+    print(centers.query)
+
+    return render(request, 'home/stocked_centers.html', {
+        'centers': centers
+    })
 
 
 def _serialize_resource(center):

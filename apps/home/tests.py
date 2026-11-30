@@ -98,6 +98,59 @@ class HomeDashboardMapTests(TestCase):
         self.assertContains(response, 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
 
 
+class InventoryReportTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='inventory-user', password='test-password')
+        self.center = EvacuationCenter.objects.create(
+            name='Inventory Center',
+            location='Cebu City',
+            status='active',
+        )
+        ResourceInventory.objects.create(
+            center=self.center,
+            food_packs=12,
+            water_liters=34,
+            medical_kits=5,
+            blankets=6,
+        )
+        self.center_without_inventory = EvacuationCenter.objects.create(
+            name='Center Without Inventory',
+            location='Mandaue City',
+            status='standby',
+        )
+        self.url = reverse('inventory_join')
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertRedirects(response, f'{reverse("login")}?next={self.url}')
+
+    def test_authenticated_user_sees_inventory_report(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Inventory Center')
+        self.assertContains(response, 'Active')
+        self.assertContains(response, '12')
+        self.assertContains(response, '34')
+        self.assertContains(response, '5')
+        self.assertContains(response, '6')
+        self.assertNotContains(response, f'href="{reverse("inventory_join")}"')
+        self.assertNotContains(response, f'href="{reverse("stocked_centers")}"')
+
+    def test_subquery_report_only_shows_centers_with_inventory(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('stocked_centers'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Inventory Center')
+        self.assertContains(response, 'Active')
+        self.assertNotContains(response, 'Center Without Inventory')
+
+
 class EvacuationCenterCreateTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='coordinator', password='test-password')

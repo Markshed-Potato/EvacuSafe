@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Evacuation Center Resource Inventory (SQL JOIN)</h2>
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Center Name</th>
+                <th>Location</th>
+                <th>Operational Status</th>
+                <th>Food Packs</th>
+                <th>Water (Liters)</th>
+                <th>Medical Kits</th>
+                <th>Blankets</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in inventories %}
+            <tr>
+                <td>{{ item.center.name }}</td>
+                <td>{{ item.center.location }}</td>
+                <td>{{ item.center.get_status_display }}</td>
+                <td>{{ item.food_packs }}</td>
+                <td>{{ item.water_liters }}</td>
+                <td>{{ item.medical_kits }}</td>
+                <td>{{ item.blankets }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">No inventory records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

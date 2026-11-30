@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Evacuation Centers With Registered Inventories (SQL SUBQUERY)</h2>
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Center ID</th>
+                <th>Center Name</th>
+                <th>Location</th>
+                <th>Capacity</th>
+                <th>Current Occupancy</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for center in centers %}
+            <tr>
+                <td>{{ center.id }}</td>
+                <td>{{ center.name }}</td>
+                <td>{{ center.location }}</td>
+                <td>{{ center.capacity }}</td>
+                <td>{{ center.occupants }}</td>
+                <td>{{ center.get_status_display }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No centers with registered inventories found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
